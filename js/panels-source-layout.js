@@ -15,6 +15,16 @@ const PanelSourceLayout=(()=>{
  function sourceState(img){if(!img)return null;if(!observed.has(img)&&img.addEventListener){const clear=()=>states.delete(img);img.addEventListener('load',clear);img.addEventListener('error',clear);observed.add(img);}if(states.has(img))return states.get(img);const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;if(!W||!H||W*H>24000000)return null;let c;try{c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});if(!g)return null;g.drawImage(img,0,0);const scale=Math.min(1,900/Math.max(W,H)),w=Math.round(W*scale),h=Math.round(H*scale),native=g.getImageData(0,0,W,H).data,rgba=PanelMatteCells.sampleBilinearRGBA(native,W,H,w,h),s=analyzeState(rgba,w,h);if(s){s.native={rgba:native,w:W,h:H};states.set(img,s);}return s;}catch(_){return null;}finally{if(c){c.width=1;c.height=1;}}}
  function validateImage(p,img){const s=sourceState(img);if(!s||p?._sourceLayoutProof?.signature!==s.signature)return false;if((['shared-scene-cell','shared-lettering-group'].includes(p?._sourceLayoutProof?.role)||p?._sourceLayoutProof?.evidence?.nativeSignature)&&p._sourceLayoutProof.evidence.nativeSignature!==nativeSignature(s))return false;if(validPanel(p))return true;
   // Serialized cells are admitted only after recomputing their source geometry.
+  const role = p._sourceLayoutProof.role;
+  const ragged = role === 'ragged-paper-inset' || role === 'ragged-inset-host';
+  if (ragged || ['paper-row-inset','overlaid-speech-inset','full-bleed-scene'].includes(role)) {
+    const candidates = ragged ? raggedInsetCells(s) : paperRowCells(s);
+    const match = candidates.find(q => canonical(q) === canonical(p) &&
+      JSON.stringify(q._sourceLayoutProof) === JSON.stringify(p._sourceLayoutProof));
+    if (!match) return false;
+    issued.set(p._sourceLayoutProof, canonical(p));
+    return validPanel(p);
+  }
   if(['matte-enclosed-scene','borderless-scene-corridor'].includes(p?._sourceLayoutProof?.role)){const qs=completeSceneCells(s,p._sourceLayoutProof.evidence.prior||[],null);for(const q of qs)if(canonical(q)===canonical(p)&&JSON.stringify(q._sourceLayoutProof)===JSON.stringify(p._sourceLayoutProof)){issued.set(p._sourceLayoutProof,canonical(p));return validPanel(p);}return false;}if(!['framed-cell','host-remainder','shared-scene-cell','shared-lettering-group'].includes(p?._sourceLayoutProof?.role))return false;const cells=makeCells(s),candidates=p._sourceLayoutProof.role==='framed-cell'?cells:makeHosts(s);for(const q of candidates)if(canonical(q)===canonical(p)&&JSON.stringify(q._sourceLayoutProof)===JSON.stringify(p._sourceLayoutProof)){issued.set(p._sourceLayoutProof,canonical(p));return validPanel(p);}return false;
  }
  function tracks(s,vertical,minRidge=.50){const {w,h,lum,paper}=s,T=vertical?h:w,P=vertical?w:h,out=[],at=(p,t)=>vertical?t*w+p:p*w+t,min=Math.max(36,Math.round(T*.10));
@@ -292,7 +302,41 @@ function occlusionBank(s){const {w,h}=s,H=occlusionTracks(s,false),V=occlusionTr
   if(!added.length)return prior;const unique=[...new Set(added)];log?.('complete scene ownership: '+unique.length+' measured cells; '+replaced.size+' old selections reconciled');return [...prior.filter(p=>!replaced.has(p)),...unique];
  }
 
- function refineImage(img,prior,log){if(!Array.isArray(prior)||establishedCoverage(prior)&&!prior.some(p=>p._structuralGridProof?.version===18&&p._structuralGridProof?.seed?.splits?.length))return prior;let s=sourceState(img);if(!s)return prior;prior=completeSceneCells(s,prior,log);if(establishedCoverage(prior))return prior;let cells=makeCells(s);if(s.foregroundProofs?.length&&prior.some(q=>q._identitySource&& !['v73','v99','v100'].includes(q._identitySource)&&s.foregroundProofs.some(f=>{const a=[q.x,q.y,q.x+q.w,q.y+q.h],b=f.box.map((v,k)=>v/(k%2?s.h:s.w));return area(a)<area(b)*.90&&overlap(a,b)/area(a)>.90;}))){s={...s,cells:null,hosts:null,disableForeground:true};cells=makeCells(s);}if(!cells.length)return prior;const protectedOwners=prior.filter(p=>p._identitySource&&!['v73','v99','v100'].includes(p._identitySource)),replaced=new Set();
+ const paperRows = new WeakMap();
+ function paperRowCells(s) {
+   if (typeof PanelPaperRow === 'undefined') return [];
+   if (paperRows.has(s)) return paperRows.get(s);
+   const masks = PanelPaperRow.masks(s);
+   const cells = masks.map(({mask, role}, position) => issue(mask, s, role, {position}));
+   const insets = cells.filter((_, i) => masks[i].role !== 'full-bleed-scene');
+   const row = cells.every(Boolean) ? cells : (insets.every(Boolean) ? insets : []);
+   paperRows.set(s, row);
+   return row;
+ }
+ const raggedRows = new WeakMap();
+ function raggedInsetCells(s) {
+   if (typeof PanelRaggedInsets === 'undefined') return [];
+   if (!raggedRows.has(s)) {
+     const cells = PanelRaggedInsets.masks(s).map(({mask,role},position) => issue(mask,s,role,{position}));
+     raggedRows.set(s, cells.every(Boolean) ? cells : []);
+   }
+   return raggedRows.get(s);
+ }
+ function refineImage(img,prior,log){
+   if (prior?.length === 1 && prior[0]?._geometryType === 'unselected-enclosure-envelope' &&
+       prior[0].w * prior[0].h >= .9 && typeof PanelEmptyEnclosureGroups !== 'undefined' &&
+       PanelEmptyEnclosureGroups.validPanel(prior[0])) {
+     const state = sourceState(img), row = state && raggedInsetCells(state);
+     if (row?.length) return [...row, ...prior];
+   }
+   if (prior?.length === 1 && prior[0]?._geometryType === 'firm-enclosure-envelope' &&
+       prior[0].w * prior[0].h >= .9 && typeof PanelFirmEnclosureGroups !== 'undefined' &&
+       PanelFirmEnclosureGroups.validPanel(prior[0])) {
+     const state = sourceState(img);
+     const row = state && paperRowCells(state);
+     if (row?.length) return [...row, ...prior];
+   }
+if(!Array.isArray(prior)||establishedCoverage(prior)&&!prior.some(p=>p._structuralGridProof?.version===18&&p._structuralGridProof?.seed?.splits?.length))return prior;let s=sourceState(img);if(!s)return prior;prior=completeSceneCells(s,prior,log);if(establishedCoverage(prior))return prior;let cells=makeCells(s);if(s.foregroundProofs?.length&&prior.some(q=>q._identitySource&& !['v73','v99','v100'].includes(q._identitySource)&&s.foregroundProofs.some(f=>{const a=[q.x,q.y,q.x+q.w,q.y+q.h],b=f.box.map((v,k)=>v/(k%2?s.h:s.w));return area(a)<area(b)*.90&&overlap(a,b)/area(a)>.90;}))){s={...s,cells:null,hosts:null,disableForeground:true};cells=makeCells(s);}if(!cells.length)return prior;const protectedOwners=prior.filter(p=>p._identitySource&&!['v73','v99','v100'].includes(p._identitySource)),replaced=new Set();
   // Require a unique equivalent frame and unique prior owner. Shared or nested
   // ownership keeps its existing proof rather than replacing a smaller inset.
   for(const owner of protectedOwners){const matches=cells.filter(p=>completesPaper(p,owner,s));if(matches.length===1&&!prior.some(q=>q!==owner&&Number.isFinite(q.w*q.h)&&q.w*q.h>0&&q.w*q.h<matches[0].w*matches[0].h*.90&&overlap([matches[0].x,matches[0].y,matches[0].x+matches[0].w,matches[0].y+matches[0].h],[q.x,q.y,q.x+q.w,q.y+q.h])/(q.w*q.h)>.90)&&!protectedOwners.some(q=>q!==owner&&overlap([matches[0].x,matches[0].y,matches[0].x+matches[0].w,matches[0].y+matches[0].h],[q.x,q.y,q.x+q.w,q.y+q.h])/Math.min(matches[0].w*matches[0].h,q.w*q.h)>.75))replaced.add(owner);}

@@ -2,8 +2,11 @@
 // Cumulative comic fixes plus general monochrome frame detection.
 // A failed precache must leave the previous worker in control.
 const CACHE_PREFIX = "nth-shelf-shell-";
-const CACHE_NAME = "nth-shelf-shell-2.79.179-inset-interior-restoration-179";
+const CACHE_NAME = "nth-shelf-shell-2.79.179-paper-terminal-20261203";
 const SHELL_FILES = [
+  "./js/panels-bleed-divider.js",
+  "./js/panels-paper-row.js",
+  "./js/panels-ragged-insets.js",
   "./js/panels-host-background-islands.js",
   "./js/panels-supported-landscape.js",
   "./js/panels-panorama-ownership.js",
@@ -41,6 +44,7 @@ const SHELL_FILES = [
   "./js/panels-enclosure-remainder.js",
   "./js/panels-excluded-speech.js",
   "./js/panels-gutter-tail-speech.js",
+  "./js/panels-matte-tail-speech.js",
   "./js/panels-gutter-ink-cap.js",
   "./js/panels-gutter-caption-boundary.js",
   "./js/panels-page-edge-rail-cell.js",

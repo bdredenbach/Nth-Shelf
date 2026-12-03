@@ -101,6 +101,59 @@ const PanelMatteCells = (() => {
     assignGrow(labels,parent,w,h,3);
     return {nextId,ids:[...local.values()],subPixels,parentPixels};
   }
+  // A wide terminal strip can touch two independent paper cells above it
+  // through small printed bridges. Test the narrow paper corridor, and
+  // only accept a split when it separates two side-by-side cells from one
+  // broad terminal cell without discarding meaningful parent-mask area.
+  function splitPaperTerminal(parent,rgba,w,h,c,nextId,labels){
+    const [x0,y0,x1,y1]=c.box,width=x1-x0,height=y1-y0;
+    if(width<w*.78||height<h*.70)return null;
+    const bands=[];let band=null;
+    for(let y=Math.ceil(y0+height*.66);y<y0+height*.88;y++){
+      let paper=0;
+      for(let x=x0;x<x1;x++){
+        const i=(y*w+x)*4,r=rgba[i],g=rgba[i+1],b=rgba[i+2];
+        if(Math.min(r,g,b)>=240&&Math.max(r,g,b)-Math.min(r,g,b)<=15)paper++;
+      }
+      if(paper/width>=.84){
+        if(!band){band={start:y,end:y};bands.push(band);}else band.end=y;
+      }else band=null;
+    }
+    let solution=null;
+    for(const {start,end} of bands){
+      if(end-start+1<Math.max(3,h*.003))continue;
+      const seam=Math.round((start+end)/2),above=parent.slice(),below=parent.slice();
+      above.fill(0,seam*w);below.fill(0,0,seam*w);
+      const a=candidateItems(above,w,h,.020),b=candidateItems(below,w,h,.065);
+      if(!a||!b||a.items.length!==2||b.items.length!==1)continue;
+      const [l,r]=a.items.sort((u,v)=>u.box[0]-v.box[0]),[tail]=b.items;
+      if(r.box[0]-l.box[2]<Math.max(2,w*.004)||Math.min(l.box[3],r.box[3])<seam-h*.03||
+        tail.box[2]-tail.box[0]<width*.90||tail.box[1]>seam+h*.02||
+        tail.box[3]-tail.box[1]>h*.28||l.pixels+r.pixels+tail.pixels<c.pixels*.995)continue;
+      if(solution)return null;
+      solution={a,b,l,r,tail,seam};
+    }
+    if(!solution)return null;
+    const {a,b,l,r,tail,seam}=solution;
+    const local=new Uint16Array(parent.length),parts=[l,r,tail];
+    for(let i=0;i<parent.length;i++){
+      const id=i<seam*w?a.cc.ids[i]:b.cc.ids[i];
+      local[i]=i<seam*w?(id===l.id?1:id===r.id?2:0):id===tail.id?3:0;
+    }
+    // Validate that this decomposition can survive the existing contour
+    // pipeline without silently dropping one of the three children.
+    if(parts.some((part,j)=>{
+      const rings=trace(local,w,h,j+1);if(!rings)return true;
+      let sum=0,sq=0;
+      for(let i=0;i<local.length;i++)if(local[i]===j+1){
+        const k=i*4,g=rgba[k]*.299+rgba[k+1]*.587+rgba[k+2]*.114;
+        sum+=g;sq+=g*g;
+      }
+      return !ok(sq/part.pixels-(sum/part.pixels)**2,180,17000);
+    }))return null;
+    for(let i=0;i<local.length;i++)if(local[i])labels[i]=nextId+local[i]-1;
+    return {nextId:nextId+3,ids:[nextId,nextId+1,nextId+2],seam};
+  }
   function analyzeRGBA(rgba,w,h,log){
     if(!Number.isInteger(w)||!Number.isInteger(h)||w<250||h<350||w>900||h>900||!rgba||rgba.length!==w*h*4)return [];
     const page=w*h,gray=new Float64Array(page);for(let i=0;i<page;i++){if(rgba[i*4+3]!==255)return [];gray[i]=rgba[i*4]*.299+rgba[i*4+1]*.587+rgba[i*4+2]*.114;}
@@ -128,6 +181,10 @@ const PanelMatteCells = (() => {
         let split=null;
         if(mode==='dark'&&items.length>=3&&ratio>.25&&ratio<.55)split=splitParent(parent,rgba,gray,w,h,mode,nextId,labels);
         if(mode==='paper'&&ratio>.25&&ratio<.50)split=splitParent(parent,rgba,gray,w,h,mode,nextId,labels);
+        if(!split&&mode==='paper'&&ratio>.30&&ratio<.55){
+          split=splitPaperTerminal(parent,rgba,w,h,c,nextId,labels);
+          if(split)log?.('matte cells: separated two paper cells from terminal strip');
+        }
         if(split){nextId=split.nextId;accepted.push(...split.ids.map(id=>({id,source:'split'})));continue;}
         if(mode==='paper'&&ratio>.55)continue;
         if(mode==='dark'&&ratio>.45)continue;

@@ -2,6 +2,12 @@
 
 A local-first comic reader and personal comic library for Android and the web.
 
+## Apocalypse detector checkpoint · 3 December 2026
+
+Two more frames on issue #2, reader page 23 now open as complete scenes instead of oversized crops. The source-reviewed Apocalypse count is **267 of 389 frames**, up from 265. The remaining 122 are 69 oversized crops, 36 clipped crops and 17 fragments.
+
+[Detector change, verification and next cases](docs/apocalypse-progress-2026-12-03.md). This is a web detector checkpoint on `Test_Branch`; the Android branch and APK are unchanged.
+
 ## Source-backed inset interior restoration — benchmark-qualified · 29 October 2026
 
 The standalone inset restoration restores **35,935 previously transparent output pixels from the original source sampling**, not generated fill. Independent native/source review confirms zero changes to previously nontransparent pixels, zero changes outside the frozen addition footprint, and exact preservation of the other four targeted crops, including the panorama. Twenty uncertain bridge cells remain excluded. [Method, evidence and limits](docs/inset-pale-interior-2026-10-28.md).

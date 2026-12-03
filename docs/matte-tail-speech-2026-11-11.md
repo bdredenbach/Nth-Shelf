@@ -1,0 +1,19 @@
+# Closed speech across matte-cell gutters
+
+A lettered speech body can sit mostly in the paper gutter and partly in a neighbouring scene. The existing matte owners then clip it, while an overlapping dialogue context group makes exclusive-tail voting ambiguous.
+
+The new display repair replays native source sampling, matte-cell discovery and white-body repairs. Every individual matte owner must match the fresh result exactly. Only validated matte owners and the existing validated dialogue context group are admitted. Context envelopes do not vote as individual scenes.
+
+A body must be closed, stable at paper thresholds 190 and 210, lettered, and independently assigned to one source owner by agreeing radius-4 and radius-6 tail witnesses. Its tail tips must be exclusive to that owner; conflicting ownership, unstable bodies, unsupported source geometry and transparent input abstain. A source-fixed synthetic artwork fixture and private original-source positive/negative controls exercise these gates.
+
+Reader calls the helper explicitly from its existing crop repair path. Original owner identities, detector contours and tap support remain unchanged. The complete display body is assigned to its speaker and removed from its partial foreign owner. The canvas includes the restored display extent. A validated parent matte bank remains the same bank when the existing dialogue-group wrapper temporarily scopes Reader to its parents; unrelated banks do not inherit the extension.
+
+The full retained native regression passes: **369/369 opening taps across 93 entries / 92 sources**, with **367 raw/display crops and alpha artifacts exact**. The two intended crops belong to one speech-ownership case: one complete neighbouring scene improves, while the speaker crop is only partially repaired. Exact detector owner geometry is preserved for every tap. Per-page execution retained the 2 GiB process-tree RSS and 300-second limits. Six original-source rejection controls and the synthetic source-replay contract pass. This is a bounded speech repair, not general scene segmentation. Joined balloons, body fragments, borderless montages and oversized groups remain. No comic identifiers, page coordinates, expected masks, generated fill or private artwork are runtime dependencies.
+
+The private source review covers 83 story pages and a reconciled working inventory of 389 originals. Complete reachable singles or consecutive immediate pairs qualify; nonconsecutive pairs and groups of three or more do not. Counts measure manual crop quality, separately from opening taps and tap consistency. A broader popup opening is not evidence that its individual originals are correctly extracted.
+
+No browser compositor, Worker/IndexedDB, phone, Android, speed or new APK qualification is claimed. Source173 acceptance and Android remain unchanged. The two intended crops are re-rasterized, and the expanded crop changes native sample phase along its prior boundary; there is no claim of exact RGBA preservation for those two targets.
+
+The manual quality inventory changes from **136 to 135 originals needing work**, out of 389: issue 1, 0/105; issue 2, 48/98; issue 3, 47/107; issue 4, 40/79. These figures credit at least one qualifying tested selection per original, not every possible tap. Separate tap inconsistencies remain. The new census and supplemental source probes are reassessed separately from the retained benchmark.
+
+The additional original-source census and supplemental probes pass **181/181**, with every native raw/display crop and alpha map exact before/after. Together with the retained benchmark, 550 opening tap cases were replayed on both sources. All 4,400 PNG/alpha artifacts were rehashed; no mismatch was found. This is a complete replay of the frozen review inputs, not unseen-page or phone qualification.

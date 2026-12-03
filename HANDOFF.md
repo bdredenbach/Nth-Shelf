@@ -1,12 +1,42 @@
 # Nth Shelf — consolidated handoff
 
 <a id="current-state"></a>
+## Latest detector checkpoint · 3 December 2026
 
-## Start here · 29 October 2026
+The two verified Apocalypse issue #2 page 23 recoveries bring the visual census to **267 of 389**. The page 21 prototype is not included in this detector. See [the December 3 handoff and test scope](docs/apocalypse-progress-2026-12-03.md).
+
+
+## Start here · 21 November 2026
 
 `Test_Branch` is the single ongoing development branch. `Android` remains unchanged as the historical accepted Android branch. Branch consolidation preserves Git history; it is **not** acceptance of every historical candidate or a new APK release.
 
 The current runtime extends reviewed `9149b3a07beb30a81a6678f41ba2eb0a3e2b75cb` (recovered Test179 plus caption preservation, WASM reattachment invalidation and retained-owner contour routing) with native inset recovery, a final-miss landscape route and isolated terminal source-seeded separation. Source173 remains the accepted detector baseline; internal proof versions are not new detector acceptance checkpoints. See [source-context qualification](docs/source-context-recovery-2026-10-27.md).
+
+## Apocalypse full-bleed scenes · November 21, 2026
+
+All six saved frame taps on issue 2, reader page 5 now select distinct crops. The middle and bottom scenes share a gently curved divider hidden in part by another panel. The reader keeps the “SON!” balloon with the inset and places “NO!” in the lower scene. The four previously accepted crops matched the prior checkpoint exactly. Extending the four-issue visual ledger by these two reviewed frames gives 260 passing and 129 outstanding out of 389.
+
+After a verified inset row and a separate overlaid inset have been found, the detector looks for a printed divider reaching both outer margins. It follows evidence in the exposed artwork, preserves text plates at the boundary, and excludes pixels already owned by the foreground panels. Ambiguous dividers and ambiguous caption ownership defer to the existing selection. The implementation uses source pixels and panel geometry. It has no issue or page coordinates.
+
+Run `node qa27900/bleed-divider.cjs` for curved dividers, mirrored layouts, missing or duplicate boundaries and caption ownership. The private native Canvas replay also exercises both exposed ends of the divider and the two narration boxes. Android WebView rendering and touch performance still need device testing.
+
+## Apocalypse inset review · November 21, 2026
+
+On issue 2, reader page 5, a single page-wide selection previously served all six frame taps. Four now select individual panels: the three top insets and the lower-left speaker with his balloon. Frames 4 and 6 still return the original group. The issue 2 worklist drops from 48 to 44 and the four-issue worklist from 135 to 131 (389 reviewed frames). This updates the four changed frame verdicts in the November 11 census.
+
+The new path considers a sole validated firm-enclosure envelope covering at least 90% of the page. It traces top-connected paper, requires independent lower rims for the inset row, and can admit a further closed inset when its crossing balloon points back into it. The group remains available elsewhere. Runtime selection uses the scan, with no comic identifiers or tap coordinates.
+
+The native reader replay includes the six original taps plus six detail taps on the fingertips, nearby paper, balloons and a caption. `node qa27900/paper-row-insets.cjs` exercises synthetic rows at multiple sizes and controls for missing rims. The remaining background scenes meet behind the inset and caption lettering. A simple horizontal edge search also responds to caption edges. This source checkpoint has no Android device qualification.
+
+## Apocalypse quality audit and bounded speech repair · 11 November 2026
+
+A source-replayed matte-cell display repair now assigns a closed, lettered gutter balloon using two agreeing exclusive tail witnesses. The complete body stays with its speaker and is removed from its partial foreign owner. Original detector ownership and hit support remain unchanged. Reader admits this display repair explicitly; no new global Reader wrapper is installed. [Method and limits](docs/matte-tail-speech-2026-11-11.md).
+
+**Retained native regression: 369/369 opening taps across 93 entries / 92 sources; 367 raw/display crops and alpha artifacts remain exact.** Only the two intended speech crops change. The additional Apocalypse census and source probes pass **181/181**, with all 181 outputs exact before/after; all **4,400 native PNG/alpha artifacts** were rehashed. One complete frame improves; its speaker crop still contains a different foreign speech fragment. The native analysis-grid display masks change only within the proven speech body. The expanded native crop changes sample phase around its prior boundary; exact RGBA preservation is not claimed for the two changed targets.
+
+The source-reviewed working quality inventory covers **389 originals on 83 Apocalypse story pages**. Remaining work changes **136 → 135**: issue 1, **0/105**; issue 2, **48/98**; issue 3, **47/107**; issue 4, **40/79**. Complete reachable singles or consecutive immediate pairs qualify; oversized/nonconsecutive groups do not. These manual source/crop counts are separate from opening-tap counts and do not certify every tap position. Issue 1 and issue 4 retain documented tap inconsistencies. Private source art, coordinates, masks and receipts remain outside Git.
+
+Preserve the existing source guards, 2 GiB / 300-second native limits and prior accepted outputs. Broad flood-fill and caption-barrier prototypes did not establish reliable scene boundaries and were rejected. Continue oversized groups, clipped speech, fragment owners and overlapping insets before speed/device work. Source173 acceptance, Android and APK identity remain unchanged; no browser/phone or speed qualification is claimed.
 
 ## Source-backed inset interior restoration — benchmark-qualified · 29 October 2026
 
